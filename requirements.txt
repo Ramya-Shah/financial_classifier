@@ -1,0 +1,26 @@
+# Dependencies for this project, capped by SPEC.md. Ask before adding anything.
+#
+# Installed progressively as the project's steps need them:
+#   Step 1 (data)       : numpy, pandas, scikit-learn, datasets
+#   Step 2 (baseline)   : (already covered by scikit-learn)
+#   Step 3 (numpy MLP)  : sentence-transformers, matplotlib, pytest
+#   Step 4 (DistilBERT) : torch, transformers
+#   Step 6 (serving)    : fastapi, uvicorn
+
+numpy
+pandas
+scikit-learn
+
+# `datasets` brings in `huggingface_hub`, which is what actually downloads the
+# Financial PhraseBank archive in data/load.py. See the docstring there for why
+# we read the original archive instead of calling datasets.load_dataset().
+datasets
+
+sentence-transformers
+torch
+transformers
+matplotlib
+
+fastapi
+uvicorn
+pytest

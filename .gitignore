@@ -1,0 +1,15 @@
+# Virtual environment
+.venv/
+
+# Python bytecode
+__pycache__/
+*.py[cod]
+
+# Cached sentence embeddings (Step 3) - regenerable, and too large to commit
+*.npy
+
+# Fine-tuned model weights (Step 4) - regenerable, and too large to commit
+checkpoints/
+
+# Note: data/splits/ is deliberately NOT ignored. The splits are committed so
+# that every number in this project is reproducible from a clean clone.

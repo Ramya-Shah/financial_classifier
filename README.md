@@ -11,7 +11,12 @@ total gain for a fifth of the latency.**
 
 ## Results
 
-Validation split, 632 sentences. Full analysis in [results.md](results.md).
+**On the held-out test set, evaluated once after every decision was final:
+DistilBERT 0.8917 macro F1, the numpy MLP 0.7792, the TF-IDF baseline 0.7349.**
+
+Everything below is the validation split (632 sentences) that all model
+selection was done on. Full analysis, including the test evaluation and what
+moved between the two, is in [results.md](results.md).
 
 | model | macro F1 | accuracy | acc − macro F1 | F1 neg | F1 neu | F1 pos | errors | latency (ms/sentence) |
 |---|---|---|---|---|---|---|---|---|

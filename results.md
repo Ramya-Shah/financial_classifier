@@ -1,8 +1,9 @@
 # Results
 
-All numbers are on the **validation** split (632 sentences). The test split has
-not been touched at this point in the project; see
-[Test set discipline](README.md#test-set-discipline).
+Model selection and all analysis below are on the **validation** split (632
+sentences). The **test** split was evaluated once, after every modelling
+decision was final; those numbers are in
+[The one test evaluation](#the-one-test-evaluation) at the end.
 
 Reproduce with:
 
@@ -274,6 +275,60 @@ a change is not" — and some fraction of the remaining error is the model being
 marked wrong for a defensible reading. It also sets a practical ceiling: the
 `sentences_66agree` config exists precisely because a third of annotators
 disagreed on some of these, so no model should be expected to reach 1.0.
+
+## The one test evaluation
+
+Run once, with `python -m eval.metrics --split test`, after every modelling
+decision had been made. Nothing was changed afterwards — that is the whole point
+of having held it back, and adjusting anything now would retroactively turn it
+into a second validation set.
+
+| model | macro F1 (test) | 95% CI | macro F1 (validation) | val − test | accuracy | acc − macro F1 |
+|---|---|---|---|---|---|---|
+| TF-IDF + logistic regression | 0.7349 | [0.6926, 0.7745] | 0.7372 | +0.0023 | 0.7896 | +0.0546 |
+| numpy MLP (frozen embeddings) | 0.7792 | [0.7406, 0.8176] | 0.8292 | **+0.0500** | 0.8149 | +0.0356 |
+| **DistilBERT (fine-tuned)** | **0.8917** | [0.8620, 0.9181] | 0.8875 | −0.0042 | 0.9035 | +0.0118 |
+
+Intervals are a 2,000-sample bootstrap over the test sentences, so they describe
+how much each score depends on which sentences happened to land in this split.
+
+**The conclusions hold.** The ordering is unchanged and the headline result is if
+anything slightly stronger: DistilBERT reaches 0.8917 on data no part of this
+project ever saw. A paired bootstrap on the test split puts DistilBERT ahead of
+the MLP by +0.1121 macro F1, 95% CI [+0.077, +0.146], in 100% of resamples —
+this gap is not noise.
+
+**But one model did not travel as well, and it is worth being straight about it.**
+The baseline moved by +0.002 and DistilBERT by −0.004, both trivially inside
+their intervals. The numpy MLP dropped **0.050**. Comparing two independent
+632-sentence estimates, the standard error of that difference is around 0.028, so
+a 0.050 gap is roughly 1.8 standard errors — suggestive, not conclusive, but more
+than I would want to wave away as luck.
+
+The likely cause is that the MLP is by far the most overfit of the three. Its
+training loss reached 0.0034, meaning it had essentially memorised 2,947
+sentences, and a model that has memorised its training set generalises less
+predictably: its validation score is a noisier estimate of true performance than
+a better-regularised model's. This is also the model whose validation loss curve
+was rising steeply while its macro F1 held up, which pointed at the same thing.
+DistilBERT, trained for four epochs with early checkpoint selection, was never
+allowed to get anywhere near that state.
+
+The practical lesson is the one the test-set discipline exists to teach: a
+validation number is an estimate with error bars, not a measurement, and the
+noisiest estimates come from the least-regularised models. Had this project
+picked its production model on a validation gap of 0.05, it would have been
+picking on noise.
+
+**The accuracy/macro-F1 gap finding replicates.** +0.055, +0.036, +0.012 on test
+against +0.043, +0.035, +0.018 on validation — narrowing monotonically as the
+models improve, on both splits independently. DistilBERT's per-class test F1 is
+0.889 negative, 0.926 neutral, 0.861 positive: the spread between best and worst
+class is 0.065, tighter even than on validation.
+
+Latency differed slightly between the two runs (0.6 / 8.5 / 39.8 ms on test
+against 0.5 / 9.5 / 47.3 ms on validation). That is machine noise from an
+unpinned CPU, not a property of the models; the ratios are what matter.
 
 ### What this suggests doing next
 

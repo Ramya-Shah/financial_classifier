@@ -8,9 +8,9 @@ what each level of complexity actually buys:
 2. A neural network written from scratch in numpy, with hand-derived backprop
 3. Fine-tuned DistilBERT
 
-> **Status: Step 1 of 6 complete** (data and splits). Headline results, the
-> results table, confusion matrices and the served endpoint are added in later
-> steps.
+> **Status: Step 5 of 6 complete.** All three models are trained and evaluated —
+> see [results.md](results.md) for the results table, confusion matrices and
+> error analysis. The FastAPI endpoint and the full README are Step 6.
 
 ## Data
 
